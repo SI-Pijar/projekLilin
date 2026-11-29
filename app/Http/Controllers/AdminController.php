@@ -90,6 +90,8 @@ class AdminController extends Controller
 
     public function buktiPembayaran(Pembayaran $pembayaran)
     {
+        abort_unless(Storage::disk('local')->exists($pembayaran->bukti), 404, 'Bukti pembayaran tidak ditemukan.');
+
         return Storage::disk('local')->response($pembayaran->bukti);
     }
 

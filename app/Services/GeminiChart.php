@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\RequestException;
 use Illuminate\Support\Facades\Http;
 use RuntimeException;
@@ -42,6 +43,7 @@ class GeminiChart
 
         $galatTerakhir = null;
         $kodeTerakhir = 0;
+        $putus = null;
         foreach ($daftarModel as $model) {
             try {
                 $respon = $this->http()
@@ -55,13 +57,20 @@ class GeminiChart
                 }
 
                 return ['hasil' => $this->rapikan($teks), 'model' => $model];
+            } catch (ConnectionException $e) {
+                $putus = $e; // model ini tidak menjawab; coba model cadangan
             } catch (RequestException $e) {
+                $putus = null;
                 $galatTerakhir = $this->pesanGalat($e);
                 $kodeTerakhir = $e->response->status();
                 if ($e->response->status() === 400 || $e->response->status() === 403) {
                     break;
                 }
             }
+        }
+
+        if ($putus) {
+            throw $putus;
         }
 
         throw new RuntimeException($galatTerakhir ?? 'Gagal menghubungi Gemini.', $kodeTerakhir);
