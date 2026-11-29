@@ -14,7 +14,11 @@ class Harga
         }
 
         $nilai = preg_replace('/[^0-9.,]/', '', $nilai);
-        if (preg_match('/^\d{1,3}(\.\d{3})+(,\d+)?$/', $nilai) || str_contains($nilai, ',')) {
+        if (str_contains($nilai, '.') && str_contains($nilai, ',')) {
+            // Ada titik dan koma: yang muncul terakhir adalah desimal (4.115,5 atau 4,115.5).
+            $desimal = strrpos($nilai, ',') > strrpos($nilai, '.') ? ',' : '.';
+            $nilai = str_replace([$desimal === ',' ? '.' : ',', $desimal], ['', '.'], $nilai);
+        } elseif (preg_match('/^\d{1,3}(\.\d{3})+$/', $nilai) || str_contains($nilai, ',')) {
             $nilai = str_replace(['.', ','], ['', '.'], $nilai);
         }
 

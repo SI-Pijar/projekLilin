@@ -8,7 +8,7 @@
 <div class="kepala">
     <div>
         <h1>Pengelolaan</h1>
-        <p class="pengantar">Pekerjaan yang menunggu keputusan admin. Pilih salah satu angka untuk langsung menuju bagiannya.</p>
+        <p class="pengantar">Pembayaran, tantangan, dan review yang menunggu tindakan admin.</p>
     </div>
 </div>
 
@@ -20,7 +20,7 @@
 
 <section id="pembayaran" class="kartu lapang tumpuk">
     <h2>Verifikasi pembayaran</h2>
-    <p class="bantu">Pengajuan berlabel Uji coba dibuat saat mode uji coba pembayaran aktif dan tidak melibatkan transfer uang. Tetap periksa kelengkapan data dan bukti sebelum mengaktifkan premium.</p>
+    <p class="bantu">Periksa bukti sebelum menyetujui. Label Uji coba berarti tidak ada uang yang ditransfer.</p>
     @if ($jumlah['pembayaran'] > $pembayaran->count())<p class="bantu">Menampilkan {{ $pembayaran->count() }} yang paling lama dari {{ $jumlah['pembayaran'] }}. Sisanya muncul setelah ini diproses.</p>@endif
     @if ($pembayaran->isEmpty())
         <p class="redup">Tidak ada pembayaran yang menunggu.</p>
@@ -53,7 +53,7 @@
 
     @if ($pembayaranTerbaru->isNotEmpty())
         <h3>Disetujui baru-baru ini</h3>
-        <p class="bantu">Gunakan Cabut premium bila pembayaran salah disetujui atau dananya dikembalikan. Masa berlaku member dimundurkan sebanyak paket itu dan tercatat di catatan admin.</p>
+        <p class="bantu">Cabut bila salah disetujui atau dana dikembalikan. Masa premium dimundurkan sebanyak paket itu.</p>
         <div class="gulir tabel">
             <table>
                 <thead><tr><th>Member</th><th>Paket</th><th>Disetujui</th><th>Tindakan</th></tr></thead>
@@ -91,10 +91,12 @@
                         <b>{{ $t->judul }}</b>
                         <span class="bantu">Oleh {{ $t->mentor->name }} · kunci: {{ \App\Models\Tantangan::ARAH[$t->jawaban_benar] }} · tutup {{ $t->ditutup_pada->translatedFormat('j M, H.i') }}</span>
                     </div>
+
                     <div class="kisi-2">
                         <figure class="tumpuk rapat"><img src="{{ route('tantangan.gambar', [$t, 'potong']) }}" alt="Chart dipotong untuk {{ $t->judul }}" class="gambar-chart"><figcaption class="bantu">Yang dilihat member</figcaption></figure>
                         <figure class="tumpuk rapat"><img src="{{ route('tantangan.gambar', [$t, 'lanjutan']) }}" alt="Chart lengkap untuk {{ $t->judul }}" class="gambar-chart"><figcaption class="bantu">Kunci jawaban</figcaption></figure>
                     </div>
+
                     <form method="POST" action="{{ route('admin.tantangan.update', $t) }}" class="baris">
                         @csrf
                         @method('PUT')
@@ -109,7 +111,7 @@
 
 <section id="review" class="kartu lapang tumpuk">
     <h2>Antrean review mentor</h2>
-    <p class="bantu">Penugasan awal mengikuti antrean mentor yang paling sedikit. Admin dapat memindahkan review jika mentor berhalangan. Membuka halaman ini tidak mengubah penugasan.</p>
+    <p class="bantu">Review otomatis masuk ke mentor dengan antrean paling sedikit. Pindahkan jika mentornya berhalangan.</p>
     @if ($jumlah['review'] > $reviewMenunggu->count())<p class="bantu">Menampilkan {{ $reviewMenunggu->count() }} review terlama dari {{ $jumlah['review'] }}.</p>@endif
     @if ($reviewMenunggu->isEmpty())
         <p class="redup">Tidak ada review yang menunggu.</p>
@@ -127,12 +129,13 @@
             @endforeach
         </ul>
     @endif
+
     <p><a href="{{ route('admin.pengguna', ['peran' => 'mentor']) }}">Kelola akun mentor</a></p>
 </section>
 
 <section id="catatan" class="kartu lapang tumpuk">
     <h2>Catatan tindakan admin</h2>
-    <p class="bantu">20 tindakan terakhir: siapa melakukan apa dan kapan.</p>
+    <p class="bantu">20 tindakan terakhir.</p>
     @if ($catatan->isEmpty())
         <p class="redup">Belum ada tindakan.</p>
     @else
