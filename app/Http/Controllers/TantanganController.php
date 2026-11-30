@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\JawabanTantangan;
 use App\Models\Tantangan;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
@@ -44,12 +45,16 @@ class TantanganController extends Controller
             return back()->withErrors(['jawaban' => 'Anda sudah menjawab tantangan ini.']);
         }
 
-        JawabanTantangan::create([
-            'tantangan_id' => $tantangan->id,
-            'user_id' => $request->user()->id,
-            'jawaban' => $data['jawaban'],
-            'alasan' => $data['alasan'] ?? null,
-        ]);
+        try {
+            JawabanTantangan::create([
+                'tantangan_id' => $tantangan->id,
+                'user_id' => $request->user()->id,
+                'jawaban' => $data['jawaban'],
+                'alasan' => $data['alasan'] ?? null,
+            ]);
+        } catch (UniqueConstraintViolationException) {
+            return back()->withErrors(['jawaban' => 'Anda sudah menjawab tantangan ini.']);
+        }
 
         return back()->with('sukses', 'Tebakan tersimpan. Lanjutan chart dibuka ' . $tantangan->ditutup_pada->translatedFormat('l, j F \p\u\k\u\l H.i') . '.');
     }
@@ -66,6 +71,7 @@ class TantanganController extends Controller
         abort_unless($boleh, 403, 'Gambar ini belum bisa dibuka.');
 
         $path = $jenis === 'potong' ? $tantangan->gambar_potong : $tantangan->gambar_lanjutan;
+        abort_unless(Storage::disk('local')->exists($path), 404, 'Gambar tidak ditemukan.');
 
         return Storage::disk('local')->response($path);
     }
