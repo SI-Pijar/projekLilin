@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -55,11 +54,6 @@ class User extends Authenticatable
     public function isMember(): bool
     {
         return $this->role === 'member';
-    }
-
-    public function isMentor(): bool
-    {
-        return $this->role === 'mentor';
     }
 
     public function isAdmin(): bool
