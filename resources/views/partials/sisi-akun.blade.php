@@ -8,7 +8,7 @@
             @endforeach
         </ul>
         <figure class="akun-gambar">
-            <img src="{{ asset('img/tampilan-hasil.webp') }}" width="1600" height="950" alt="Tampilan halaman hasil analisis di Lilin">
+            <img src="{{ asset('img/chart-anotasi.webp') }}" width="1400" height="800" alt="Contoh hasil bacaan AI: chart ABCD harian dengan support 4.790 dan resistance 5.200">
         </figure>
     </div>
 </aside>
