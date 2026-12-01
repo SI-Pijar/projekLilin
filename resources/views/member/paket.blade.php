@@ -8,11 +8,11 @@
     <div class="kepala">
         <div>
             <h1>Paket saya</h1>
-            <p class="pengantar">{{ $premium ? 'Paket premium Anda sedang aktif. Berikut status dan riwayat pembayaran Anda.' : ($simulasi ? 'Pilih durasi, isi data pengirim, lalu unggah bukti pembayaran. Premium aktif setelah admin memeriksa pengajuan Anda.' : 'Transfer ke rekening di bawah, unggah buktinya, lalu admin memeriksa. Paket premium aktif setelah disetujui.') }}</p>
+            <p class="pengantar">{{ $premium ? 'Premium Anda sedang aktif.' : 'Premium aktif setelah admin memeriksa bukti pembayaran Anda.' }}</p>
         </div>
     </div>
     @if ($simulasi)
-        <p class="pesan catatan"><b>Pembayaran sedang dalam mode uji coba.</b> Tidak ada uang yang dipindahkan. Gunakan nomor rekening dan gambar bukti contoh, jangan data perbankan pribadi.</p>
+        <p class="pesan catatan"><b>Mode uji coba.</b> Tidak ada uang yang dipindahkan. Pakai nomor rekening dan bukti contoh, bukan data bank pribadi.</p>
     @endif
     <div class="dua">
         @if (! $premium || $menunggu)
@@ -37,21 +37,19 @@
                     <label class="opsi"><input type="radio" name="durasi_bulan" value="1" @checked(old('durasi_bulan', $menunggu?->durasi_bulan ?? '1') == '1')><span>1 bulan</span><b class="angka">{{ Harga::rupiah(Harga::paket(1)) }}</b></label>
                     <label class="opsi"><input type="radio" name="durasi_bulan" value="3" @checked(old('durasi_bulan', $menunggu?->durasi_bulan) == '3')><span>3 bulan</span><b class="angka">{{ Harga::rupiah(Harga::paket(3)) }}</b></label>
                 </fieldset>
-                @if ($simulasi)
-                    <p class="bantu">Selama mode uji coba, tidak ada rekening tujuan dan tidak ada uang yang dipindahkan.</p>
-                @elseif ($rekeningSiap)
+                @if (! $simulasi && $rekeningSiap)
                     <div class="pemisah tumpuk rapat">
                         <span class="bantu">Transfer ke</span>
                         <b class="angka">{{ config('lilin.rekening.bank') }} ·
                             {{ config('lilin.rekening.nomor') }}</b>
                         <span class="kecil">a.n. {{ config('lilin.rekening.nama') }}. Transfer sesuai nominal durasi yang dipilih di atas.</span>
                     </div>
-                @else
+                @elseif (! $simulasi)
                     <p class="pesan catatan">Pembayaran premium belum dibuka karena rekening tujuan belum diatur. Hubungi admin lewat halaman <a href="{{ route('bantuan') }}">Bantuan</a>.</p>
                 @endif
                 <fieldset class="tumpuk">
                     <legend>Rekening Anda (asal transfer)</legend>
-                    <p class="bantu">{{ $simulasi ? 'Pilih bank dan gunakan nomor contoh dengan jumlah digit yang sesuai bank tersebut.' : 'Supaya admin bisa mencocokkan transfer Anda. Pilih bank Anda sendiri dan isi nomor rekening Anda.' }}</p>
+                    <p class="bantu">{{ $simulasi ? 'Nomor contoh harus sesuai jumlah digit bank yang dipilih.' : 'Supaya admin bisa mencocokkan transfer Anda.' }}</p>
                     <div class="kisi-2">
                         <div class="isian">
                             <label for="bank_pengirim">Bank</label>
@@ -73,7 +71,7 @@
                         <label for="nama_pengirim">Nama pemilik rekening</label>
                         <input id="nama_pengirim" name="nama_pengirim" type="text" maxlength="60" value="{{ old('nama_pengirim', $menunggu?->nama_pengirim ?? $user->name) }}" required aria-
                         describedby="bantu-nama">
-                        <span class="bantu" id="bantu-nama">Nama awal mengikuti akun Anda dan boleh diubah sesuai nama pemilik rekening.</span>
+                        <span class="bantu" id="bantu-nama">Ubah jika berbeda dengan nama akun.</span>
                         @error('nama_pengirim') <span class="salah">{{ $message }}</span> @enderror
                     </div>
                 </fieldset>
@@ -119,7 +117,7 @@
                         @foreach ($riwayat as $p)
                             <li class="antara kecil">
                                 <span>{{ $p->durasi_bulan }} bulan · {{ $p->created_at->translatedFormat('j M Y') }}@if ($p->simulasi) <span class="bantu">· Uji coba</span>@endif</span>
-                                <span class="tanda {{ ['disetujui' => 'naik', 'ditolak' => 'turun', 'dicabut' => 'turun', 'menunggu' => 'tunggu'][$p->status] }}">{{ ucfirst($p->status) }}</span>
+                                <span class="tanda {{ ['disetujui' => 'naik', 'ditolak' => 'turun', 'dicabut' => 'turun', 'menunggu' => 'tunggu'][$p->status] }}">{{ ucfirst($p->status) }} </span>
                             </li>
                         @endforeach
                     </ul>

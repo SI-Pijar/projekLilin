@@ -22,7 +22,7 @@
             </ol>
         </div>
         <div class="baris">
-            <span class="tanda {{ $analisis->status === 'gagal' ? 'turun' : 'info' }}">{{ $analisis->status === 'gagal' ? 'Gagal dibaca' : $analisis->labelStatusReview() }}</span>
+            <span class="tanda {{ $analisis->status === 'gagal' ? 'turun' : 'info' }}">{{ $analisis->status === 'gagal' ? 'Gagal dibaca' : $analisis->labelStatusReview() }} </span>
             @if ($analisis->kode_saham && $analisis->status === 'selesai')
                 <a class="tombol kedua kecil" href="{{ route('analisis.saham', ['kode' => $analisis->kode_saham, 'rentang' => $analisis->rentang]) }}">@include('partials.ikon', ['nama' => 'chart']) Lihat perubahan {{ $analisis->kode_saham }} dari waktu ke waktu</a>
             @endif
@@ -30,13 +30,12 @@
     </div>
     <div class="hasil-grid">
         <div class="hasil-kolom">
-            <section class="kartu tumpuk rapat" aria-label="Chart yang diunggah">
+            <figure class="tumpuk rapat" aria-label="Chart yang diunggah">
                 <div class="layar-chart">
-                    <div class="ket"><span>{{ $analisis->judul() }}</span><span>{{ $analisis->created_at->translatedFormat('j M Y, H.i') }}</span></div>
                     <img src="{{ $analisis->urlGambar() }}" alt="Screenshot chart {{ $analisis->judul() }}">
                 </div>
-                <span class="bantu">Diunggah {{ $analisis->created_at->translatedFormat('j F Y, H.i') }}</span>
-            </section>
+                <figcaption class="bantu">Diunggah {{ $analisis->created_at->translatedFormat('j F Y, H.i') }}</figcaption>
+            </figure>
             @php
                 $tebak = $analisis->bandingkanTebakan();
             @endphp
@@ -76,13 +75,13 @@
                             </tbody>
                         </table>
                     </div>
-                    <p class="bantu">Selisih sampai {{ Analisis::TOLERANSI_TEBAKAN }}% dianggap dekat, sama dengan toleransi AI saat menentukan support dan resistance. Berbeda dengan AI tidak otomatis berarti Anda salah: AI bisa keliru, dan mentor yang menilai.</p>
+                    <p class="bantu">Selisih sampai {{ Analisis::TOLERANSI_TEBAKAN }}% dihitung dekat. Hasil yang berbeda dengan AI belum tentu salah, karena AI juga bisa keliru.</p>
                 </section>
             @endif
             <section class="kartu lapang tumpuk" id="catatan">
                 <div class="antara">
-                    <h2>Catatan belajar saya</h2>
-                    <span class="bantu">Hanya Anda yang bisa melihat catatan ini</span>
+                    <h2>Catatan belajar</h2>
+                    <span class="tanda">Pribadi</span>
                 </div>
                 <form method="POST" action="{{ route('analisis.update', $analisis) }}" class="tumpuk">
                     @csrf
@@ -90,7 +89,7 @@
                     <div class="isian">
                         <label for="catatanBelajar">Apa yang Anda pelajari dari chart ini?</label>
                         <textarea id="catatanBelajar" name="catatan" rows="4" maxlength="2000" aria-describedby="bantu-catatan">{{ old('catatan', $analisis->catatan) }}</textarea>
-                        <span class="bantu" id="bantu-catatan">Misalnya bacaan Anda sendiri sebelum melihat hasil AI, atau koreksi mentor yang ingin Anda ingat.</span>
+                        <span class="bantu" id="bantu-catatan">Hanya Anda yang bisa membacanya.</span>
                         @error('catatan') <span class="salah">{{ $message }}</span> @enderror
                     </div>
                     <div class="kisi-2">
@@ -151,18 +150,18 @@
                         <div><dt>Support ({{ $analisis->h('support.kekuatan') }})</dt><dd>{{ Analisis::formatHarga($analisis->h('support.harga')) }}</dd></div>
                         <div><dt>Resistance ({{ $analisis->h('resistance.kekuatan') }})</dt><dd>{{ Analisis::formatHarga($analisis->h('resistance.harga')) }}</dd></div>
                     </dl>
-                    <p class="kecil redup">
-                        Pola: <b>{{ implode(', ', $analisis->h('pola', [])) ?: 'tidak ada yang jelas' }}</b>
-                        · Keyakinan AI: <b>{{ $analisis->h('keyakinan') }}</b>
+                    <p class="meta-ai">
+                        <span>Pola <b>{{ implode(', ', $analisis->h('pola', [])) ?: 'tidak ada yang jelas' }}</b></span>
+                        <span>Keyakinan <b>{{ $analisis->h('keyakinan') }}</b></span>
                         @if ($analisis->h('channel.ada'))
-                            · Channel {{ $analisis->h('channel.arah') }}{{ $analisis->h('channel.posisi_harga') ? ', harga ' . $analisis->h('channel.posisi_harga') : '' }}
+                            <span>Channel <b>{{ $analisis->h('channel.arah') }}</b>{{ $analisis->h('channel.posisi_harga') ? ', harga ' . $analisis->h('channel.posisi_harga') : '' }}</span>
                         @endif
                     </p>
                     <p class="isi-teks">{{ $analisis->h('penjelasan') }}</p>
                     @if ($analisis->h('skenario_naik') || $analisis->h('skenario_turun'))
-                        <div class="kisi-2">
-                            <div class="tumpuk rapat pemisah"><b class="kecil">Jika harga naik</b><span class="kecil">{{ $analisis->h('skenario_naik') }}</span></div>
-                            <div class="tumpuk rapat pemisah"><b class="kecil">Jika harga turun</b><span class="kecil">{{ $analisis->h('skenario_turun') }}</span></div>
+                        <div class="skenario">
+                            <div class="naik"><b>Jika naik</b><span>{{ $analisis->h('skenario_naik') }}</span></div>
+                            <div class="turun"><b>Jika turun</b><span>{{ $analisis->h('skenario_turun') }}</span></div>
                         </div>
                     @endif
                     @if ($analisis->h('tidak_terbaca'))
@@ -177,7 +176,7 @@
                                     <button class="tombol" type="submit">Minta review mentor</button>
                                 </form>
                             @else
-                                <a class="tombol" href="{{ route('paket.index') }}">Minta review mentor (khusus premium)</a>
+                                <a class="tombol" href="{{ route('paket.index') }}">Minta review mentor <span class="tanda tunggu">Premium</span></a>
                             @endif
                             <a class="tombol kedua" href="{{ route('analisis.create') }}">Unggah chart lain</a>
                         </div>
@@ -223,8 +222,7 @@
     <section class="antara">
         <p class="bantu">
             @if ($analisis->bolehDihapus())
-                Menghapus analisis ikut menghapus screenshot. Berguna jika gambar memperlihatkan saldo
-                atau nama akun Anda. Kuota yang sudah terpakai tidak kembali.
+                Screenshot ikut terhapus. Kuota yang sudah terpakai tidak kembali.
             @else
                 Analisis ini sedang diproses atau diperiksa mentor, jadi belum bisa dihapus.
             @endif
