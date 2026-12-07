@@ -14,10 +14,22 @@
     @if ($simulasi)
         <p class="pesan catatan"><b>Mode uji coba.</b> Tidak ada uang yang dipindahkan. Pakai nomor rekening dan bukti contoh, bukan data bank pribadi.</p>
     @endif
+    @if (! $premium || $menunggu)
+        <form method="POST" action="{{ route('paket.diskon') }}" class="kartu tumpuk">
+            @csrf
+            <div class="isian">
+                <label for="kode_diskon">Kode voucher</label>
+                <input id="kode_diskon" name="kode_diskon" value="{{ old('kode_diskon', $kodeVoucher) }}" maxlength="8">
+                @error('kode_diskon') <span class="salah">{{ $message }}</span> @enderror
+            </div>
+            <button class="tombol kedua" type="submit">Terapkan kode</button>
+        </form>
+    @endif
     <div class="dua">
         @if (! $premium || $menunggu)
             <form method="POST" action="{{ $menunggu ? route('paket.update', $menunggu) : route('paket.store') }}" enctype="multipart/form-data" class="kartu lapang tumpuk longgar">
                 @csrf
+                <input type="hidden" name="kode_diskon" value="{{ $kodeVoucher }}">
                 @if ($menunggu)
                     @method('PUT')
                     <div class="tumpuk rapat">
@@ -34,9 +46,16 @@
                 @endif
                 <fieldset class="tumpuk rapat">
                     <legend>Durasi langganan</legend>
-                    <label class="opsi"><input type="radio" name="durasi_bulan" value="1" @checked(old('durasi_bulan', $menunggu?->durasi_bulan ?? '1') == '1')><span>1 bulan</span><b class="angka">{{ Harga::rupiah(Harga::paket(1)) }}</b></label>
-                    <label class="opsi"><input type="radio" name="durasi_bulan" value="3" @checked(old('durasi_bulan', $menunggu?->durasi_bulan) == '3')><span>3 bulan</span><b class="angka">{{ Harga::rupiah(Harga::paket(3)) }}</b></label>
+                    <label class="opsi"><input type="radio" name="durasi_bulan" value="1" @checked(old('durasi_bulan', $menunggu?->durasi_bulan ?? '1') == '1')><span>1 bulan</span><b class="angka">{{ Harga::rupiah($hargaPaket[1]['jumlah']) }}</b></label>
+                    <label class="opsi"><input type="radio" name="durasi_bulan" value="3" @checked(old('durasi_bulan', $menunggu?->durasi_bulan) == '3')><span>3 bulan</span><b class="angka">{{ Harga::rupiah($hargaPaket[3]['jumlah']) }}</b></label>
                 </fieldset>
+                @if ($diskonAktif)
+                    <p class="bantu">
+                        Voucher {{ $diskonAktif->kode }} memberi diskon {{ $diskonAktif->persentase }}%.
+                        Harga awal {{ Harga::rupiah($hargaPaket[1]['awal']) }} / {{ Harga::rupiah($hargaPaket[3]['awal']) }};
+                        potongan {{ Harga::rupiah($hargaPaket[1]['potongan']) }} / {{ Harga::rupiah($hargaPaket[3]['potongan']) }}.
+                    </p>
+                @endif
                 @if (! $simulasi && $rekeningSiap)
                     <div class="pemisah tumpuk rapat">
                         <span class="bantu">Transfer ke</span>

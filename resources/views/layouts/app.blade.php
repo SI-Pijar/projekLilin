@@ -8,6 +8,7 @@
         'admin' => [
             ['admin.index', 'Pengelolaan', 'kelola', \App\Models\Pembayaran::where('status', 'menunggu')->count() + \App\Models\Tantangan::where('status', 'diajukan')->count()],
             ['admin.pengguna', 'Akun dan peran', 'pengguna', null],
+            ['admin.diskon', 'Diskon', 'diskon', null],
         ],
         default => [
             ['analisis.create', 'Analisis baru', 'tambah', null],

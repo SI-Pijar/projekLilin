@@ -32,7 +32,14 @@
                 @foreach ($pembayaran as $p)
                     <tr>
                         <td><b>{{ $p->user->name }}</b><br><span class="bantu">{{ $p->user->email }}</span></td>
-                        <td>{{ $p->durasi_bulan }} bulan<br><span class="angka bantu">{{ Harga::rupiah($p->nominal()) }}</span>@if ($p->simulasi)<br><span class="tanda info">Uji coba</span>@endif</td>
+                        <td>
+                            {{ $p->durasi_bulan }} bulan<br>
+                            <span class="angka bantu">{{ Harga::rupiah($p->nominal()) }}</span>
+                            @if ($p->kode_diskon)
+                                <br><span class="bantu">Voucher {{ $p->kode_diskon }} · hemat {{ Harga::rupiah($p->potongan) }}</span>
+                            @endif
+                            @if ($p->simulasi)<br><span class="tanda info">Uji coba</span>@endif
+                        </td>
                         <td>@if ($p->rekening_pengirim){{ \App\Support\Bank::nama($p->bank_pengirim) ?? $p->bank_pengirim }} · {{ $p->rekening_pengirim }}<br><span class="bantu">a.n. {{ $p->nama_pengirim }}</span>@else<span class="redup">tidak dicatat</span>@endif</td>
                         <td class="bantu">{{ $p->created_at->translatedFormat('j M, H.i') }}</td>
                         <td><a href="{{ route('admin.pembayaran.bukti', $p) }}" target="_blank" rel="noopener">Lihat foto</a></td>

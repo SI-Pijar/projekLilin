@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\CatatanAdmin;
+use App\Models\Diskon;
 use App\Models\Pembayaran;
 use App\Models\Review;
 use App\Models\Tantangan;
@@ -10,8 +11,8 @@ use App\Models\User;
 use App\Support\Harga;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class AdminController extends Controller
 {
@@ -48,15 +49,17 @@ class AdminController extends Controller
                 return back()->withErrors(['pembayaran' => $sudah]);
             }
             $member = $pembayaran->user()->first();
-            CatatanAdmin::catat('Setujui pembayaran', $member->name . ', ' . $pembayaran->durasi_bulan . ' bulan, ' . Harga::rupiah($pembayaran->nominal()));
-            return back()->with('sukses', $member->name . ' sekarang member premium sampai ' . $member->premium_sampai->translatedFormat('j F Y') . '.');
+            CatatanAdmin::catat('Setujui pembayaran', $member->name.', '.$pembayaran->durasi_bulan.' bulan, '.Harga::rupiah($pembayaran->nominal()));
+
+            return back()->with('sukses', $member->name.' sekarang member premium sampai '.$member->premium_sampai->translatedFormat('j F Y').'.');
         }
 
         if (! $pembayaran->tolak($request->user())) {
             return back()->withErrors(['pembayaran' => $sudah]);
         }
-        CatatanAdmin::catat('Tolak pembayaran', $pembayaran->user->name . ', ' . $pembayaran->durasi_bulan . ' bulan');
-        return back()->with('sukses', 'Pembayaran ' . $pembayaran->user->name . ' ditolak.');
+        CatatanAdmin::catat('Tolak pembayaran', $pembayaran->user->name.', '.$pembayaran->durasi_bulan.' bulan');
+
+        return back()->with('sukses', 'Pembayaran '.$pembayaran->user->name.' ditolak.');
     }
 
     public function cabutPembayaran(Request $request, Pembayaran $pembayaran)
@@ -66,9 +69,9 @@ class AdminController extends Controller
         }
 
         $member = $pembayaran->user()->first();
-        CatatanAdmin::catat('Cabut premium', $member->name . ', ' . $pembayaran->durasi_bulan . ' bulan, ' . Harga::rupiah($pembayaran->nominal()));
+        CatatanAdmin::catat('Cabut premium', $member->name.', '.$pembayaran->durasi_bulan.' bulan, '.Harga::rupiah($pembayaran->nominal()));
 
-        return back()->with('sukses', 'Premium ' . $member->name . ' dicabut sebanyak ' . $pembayaran->durasi_bulan . ' bulan. ' . ($member->isPremium() ? 'Masa berlakunya sekarang sampai ' . $member->premium_sampai->translatedFormat('j F Y') . '.' : 'Akunnya kembali ke paket biasa.'));
+        return back()->with('sukses', 'Premium '.$member->name.' dicabut sebanyak '.$pembayaran->durasi_bulan.' bulan. '.($member->isPremium() ? 'Masa berlakunya sekarang sampai '.$member->premium_sampai->translatedFormat('j F Y').'.' : 'Akunnya kembali ke paket biasa.'));
     }
 
     public function pindahkanReview(Review $review)
@@ -83,9 +86,9 @@ class AdminController extends Controller
             return back()->withErrors(['review' => 'Tidak ada mentor aktif lain yang bisa menerima review ini. Aktifkan mentor tambahan di Akun dan peran, atau minta member membatalkannya.']);
         }
 
-        CatatanAdmin::catat('Pindahkan review', $review->analisis->judul() . ': ' . $dari . ' ke ' . $baru->name);
+        CatatanAdmin::catat('Pindahkan review', $review->analisis->judul().': '.$dari.' ke '.$baru->name);
 
-        return back()->with('sukses', 'Review dipindahkan ke ' . $baru->name . '. Member dapat melihat mentor yang baru di halaman hasil.');
+        return back()->with('sukses', 'Review dipindahkan ke '.$baru->name.'. Member dapat melihat mentor yang baru di halaman hasil.');
     }
 
     public function buktiPembayaran(Pembayaran $pembayaran)
@@ -106,7 +109,7 @@ class AdminController extends Controller
         $tantangan->update(['status' => $request->input('aksi') === 'setujui' ? 'disetujui' : 'ditolak']);
         CatatanAdmin::catat($request->input('aksi') === 'setujui' ? 'Setujui tantangan' : 'Tolak tantangan', $tantangan->judul);
 
-        return back()->with('sukses', 'Tantangan "' . $tantangan->judul . '" ' . ($request->input('aksi') === 'setujui' ? 'disetujui dan tayang.' : 'ditolak.'));
+        return back()->with('sukses', 'Tantangan "'.$tantangan->judul.'" '.($request->input('aksi') === 'setujui' ? 'disetujui dan tayang.' : 'ditolak.'));
     }
 
     public function pengguna(Request $request)
@@ -139,9 +142,11 @@ class AdminController extends Controller
         if ($perubahan['role'] === 'mentor' && ($data['role'] !== 'mentor' || $data['status'] !== 'aktif')) {
             $dipindah = Review::pindahkanDariMentor($user);
         }
-        if ($perubahan != $data) CatatanAdmin::catat('Ubah akun', $user->email . ': ' . $perubahan['role'] . '/' . $perubahan['status'] . ' menjadi ' . $data['role'] . '/' . $data['status']);
+        if ($perubahan != $data) {
+            CatatanAdmin::catat('Ubah akun', $user->email.': '.$perubahan['role'].'/'.$perubahan['status'].' menjadi '.$data['role'].'/'.$data['status']);
+        }
 
-        return back()->with('sukses', "Akun {$user->name} diperbarui." . ($dipindah ? " {$dipindah} review yang ia pegang dipindah ke mentor lain." : ''));
+        return back()->with('sukses', "Akun {$user->name} diperbarui.".($dipindah ? " {$dipindah} review yang ia pegang dipindah ke mentor lain." : ''));
     }
 
     public function setelSandi(Request $request, User $user)
@@ -150,7 +155,7 @@ class AdminController extends Controller
             return back()->withErrors(['pengguna' => 'Sandi sementara hanya untuk akun member dan mentor. Admin mengganti sandinya sendiri lewat halaman Profil.']);
         }
 
-        $sandi = Str::lower(Str::random(9)) . random_int(10, 99);
+        $sandi = Str::lower(Str::random(9)).random_int(10, 99);
 
         $user->forceFill([
             'password' => $sandi,
@@ -163,5 +168,46 @@ class AdminController extends Controller
         CatatanAdmin::catat('Setel sandi sementara', $user->email);
 
         return back()->with('sandiSementara', ['nama' => $user->name, 'email' => $user->email, 'sandi' => $sandi]);
+    }
+
+    public function daftarDiskon()
+    {
+        return view('admin.diskon', [
+            'title' => 'Diskon',
+            'diskon' => Diskon::latest()->get(),
+        ]);
+    }
+
+    public function simpanDiskon(Request $request)
+    {
+        $data = $request->validate([
+            'deskripsi' => ['required', 'string', 'max:255'],
+            'persentase' => ['required', 'integer', 'between:1,99'],
+            'tanggal_mulai' => ['required', 'date'],
+            'tanggal_berakhir' => ['required', 'date', 'after_or_equal:tanggal_mulai'],
+            'aktif' => ['nullable', 'boolean'],
+        ]);
+
+        do {
+            $kode = (string) random_int(10000000, 99999999);
+        } while (Diskon::where('kode', $kode)->exists());
+
+        Diskon::create([
+            'kode' => $kode,
+            'deskripsi' => $data['deskripsi'],
+            'persentase' => $data['persentase'],
+            'tanggal_mulai' => $data['tanggal_mulai'],
+            'tanggal_berakhir' => $data['tanggal_berakhir'],
+            'aktif' => $request->boolean('aktif'),
+        ]);
+
+        return back()->with('sukses', 'Voucher berhasil dibuat. Kode voucher ada di daftar.');
+    }
+
+    public function ubahStatusDiskon(Diskon $diskon)
+    {
+        $diskon->update(['aktif' => ! $diskon->aktif]);
+
+        return back()->with('sukses', 'Status voucher berhasil diperbarui.');
     }
 }

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\Harga;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 
@@ -9,7 +10,22 @@ class Pembayaran extends Model
 {
     protected $table = 'pembayaran';
 
-    protected $fillable = ['user_id', 'durasi_bulan', 'jumlah', 'bank_pengirim', 'rekening_pengirim', 'nama_pengirim', 'bukti', 'status', 'admin_id', 'diperiksa_pada', 'simulasi'];
+    protected $fillable = [
+        'user_id',
+        'durasi_bulan',
+        'jumlah',
+        'bank_pengirim',
+        'rekening_pengirim',
+        'nama_pengirim',
+        'bukti',
+        'status',
+        'admin_id',
+        'diperiksa_pada',
+        'simulasi',
+        'kode_diskon',
+        'harga_awal',
+        'potongan',
+    ];
 
     protected function casts(): array
     {
@@ -97,6 +113,6 @@ class Pembayaran extends Model
 
     public function nominal(): int
     {
-        return (int) ($this->jumlah ?? \App\Support\Harga::paket((int) $this->durasi_bulan));
+        return (int) ($this->jumlah ?? Harga::paket((int) $this->durasi_bulan));
     }
 }

@@ -50,12 +50,13 @@ Route::middleware(['auth', 'peran:member'])->group(function () {
     Route::post('/tantangan/{tantangan}/jawab', [TantanganController::class, 'jawab'])->name('tantangan.jawab');
 
     Route::get('/paket', [PaketController::class, 'index'])->name('paket.index');
+    Route::post('/paket/diskon', [PaketController::class, 'terapkanDiskon'])
+        ->middleware('throttle:10,1')
+        ->name('paket.diskon');
     Route::post('/paket', [PaketController::class, 'store'])->name('paket.store');
     Route::put('/paket/{pembayaran}', [PaketController::class, 'update'])->name('paket.update');
     Route::delete('/paket/{pembayaran}', [PaketController::class, 'destroy'])->name('paket.destroy');
 });
-
-
 
 Route::middleware(['auth', 'peran:mentor'])->prefix('mentor')->name('mentor.')->group(function () {
     Route::get('/', [MentorController::class, 'index'])->name('index');
@@ -75,6 +76,9 @@ Route::middleware(['auth', 'peran:admin'])->prefix('admin')->name('admin.')->gro
     Route::put('/tantangan/{tantangan}', [AdminController::class, 'periksaTantangan'])->name('tantangan.update');
     Route::put('/review/{review}/pindah', [AdminController::class, 'pindahkanReview'])->name('review.pindah');
 
+    Route::get('/diskon', [AdminController::class, 'daftarDiskon'])->name('diskon');
+    Route::post('/diskon', [AdminController::class, 'simpanDiskon'])->name('diskon.store');
+    Route::put('/diskon/{diskon}/aktif', [AdminController::class, 'ubahStatusDiskon'])->name('diskon.status');
 
     Route::get('/pengguna', [AdminController::class, 'pengguna'])->name('pengguna');
     Route::put('/pengguna/{user}', [AdminController::class, 'ubahPengguna'])->name('pengguna.update');
