@@ -98,8 +98,18 @@ class AdminController extends Controller
         return Storage::disk('local')->response($pembayaran->bukti);
     }
 
-    public function periksaTantangan(Request $request, Tantangan $tantangan)
+    public function periksaTantangan(Request $request, Tantangan $tantangan) // # menerima request dari admin untuk menyetujui atau menolak tantangan yang diajukan oleh mentor, lalu update status tantangan menjadi disetujui atau ditolak
     {
+        $request->validate(['aksi' => ['required', 'in:setujui,tolak']]); // # validasi input dari form tantangan, aksi harus diisi dan hanya boleh setujui atau tolak
+
+        if ($tantangan->status !== 'diajukan') { // # pastikan tantangan masih diajukan, jika sudah disetujui atau ditolak, tidak bisa diperiksa lagi
+            return back(); // # kembalikan ke halaman sebelumnya
+        }
+
+        $tantangan->update(['status' => $request->input('aksi') === 'setujui' ? 'disetujui' : 'ditolak']); // # update status tantangan menjadi disetujui atau ditolak sesuai aksi yang dipilih
+        CatatanAdmin::catat($request->input('aksi') === 'setujui' ? 'Setujui tantangan' : 'Tolak tantangan', $tantangan->judul); // # catat aksi yang dilakukan oleh admin ke dalam catatan admin
+
+        return back()->with('sukses', 'Tantangan "'.$tantangan->judul.'" '.($request->input('aksi') === 'setujui' ? 'disetujui dan tayang.' : 'ditolak.')); // # mengembalikan response ke halaman sebelumnya dengan pesan sukses
         $request->validate(['aksi' => ['required', 'in:setujui,tolak']]);
 
         if ($tantangan->status !== 'diajukan') {

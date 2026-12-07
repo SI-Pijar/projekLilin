@@ -16,21 +16,21 @@ class ReviewController extends Controller
         $user = $request->user();
         abort_unless($analisis->user_id === $user->id, 403);
 
-        if (! $user->isPremium()) {
-            return redirect()->route('paket.index')->withErrors(['paket' => 'Review mentor khusus member premium.']);
+        if (! $user->isPremium()) { // # pastikan user yang sedang login adalah member premium
+            return redirect()->route('paket.index')->withErrors(['paket' => 'Review mentor khusus member premium.']); // # redirect ke halaman paket dengan pesan error jika user bukan member premium
         }
-        if ($analisis->status !== 'selesai' || $analisis->h('status') === 'bukan_chart' || $analisis->review) {
+        if ($analisis->status !== 'selesai' || $analisis->h('status') === 'bukan_chart' || $analisis->review) { // #
             return back();
         }
 
-        $mentor = User::mentorPalingLuang([$analisis->user_id]);
-        if (! $mentor) {
+        $mentor = User::mentorPalingLuang([$analisis->user_id]); // # pilih mentor yang paling sedikit antrean reviewnya, kecuali mentor yang sudah dipilih
+        if (! $mentor) { // # jika tidak ada mentor yang tersedia, kembalikan error
             return back()->withErrors(['review' => 'Belum ada mentor aktif. Coba lagi nanti.']);
         }
 
         try {
-            DB::transaction(function () use ($analisis, $mentor) {
-                Review::create([
+            DB::transaction(function () use ($analisis, $mentor) { // ## lakukan transaksi database untuk menyimpan review, agar jika ada error, semua perubahan dibatalkan
+                Review::create([ // # buat review baru dengan data analisis dan mentor yang dipilih
                     'analisis_id' => $analisis->id,
                     'mentor_id' => $mentor->id,
                     'status' => 'menunggu',
@@ -45,18 +45,16 @@ class ReviewController extends Controller
         return back()->with('sukses', "Permintaan review masuk ke antrean {$mentor->name}. Admin dapat memindahkannya bila mentor berhalangan.");
     }
 
-
-    public function setuju(Request $request, Review $review)
+    public function setuju(Request $request, Review $review) // # menerima request dari member untuk menyetujui review yang sudah dikirim oleh mentor, lalu update status review menjadi final
     {
         $this->pastikanPemilik($request, $review);
 
         if ($review->analisis->status_review === 'direview') {
-            $review->analisis->update(['status_review' => 'final']);
+            $review->analisis->update(['status_review' => 'final']); // # update status review menjadi final
         }
 
         return back()->with('sukses', 'Analisis ini sekarang final.');
     }
-
 
     public function batal(Request $request, Review $review)
     {
@@ -75,7 +73,7 @@ class ReviewController extends Controller
         });
 
         if (! $dibatalkan) {
-            return back()->withErrors(['review' => 'Review hanya bisa dibatalkan setelah melewati batas ' . Review::batasMenit() . ' menit dan selama belum dikerjakan mentor.']);
+            return back()->withErrors(['review' => 'Review hanya bisa dibatalkan setelah melewati batas '.Review::batasMenit().' menit dan selama belum dikerjakan mentor.']);
         }
 
         return redirect()->route('analisis.show', $review->analisis_id)

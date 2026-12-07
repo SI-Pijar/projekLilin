@@ -1,5 +1,8 @@
 <?php
 
+use App\Http\Middleware\CekPeran;
+use App\Http\Middleware\HeaderKeamanan;
+use App\Http\Middleware\WajibGantiSandi;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -11,17 +14,17 @@ return Application::configure(basePath: dirname(__DIR__))
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
     )
-    ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->alias([
-            'peran' => \App\Http\Middleware\CekPeran::class,
+    ->withMiddleware(function (Middleware $middleware): void { // # konfigurasi middleware untuk aplikasi
+        $middleware->alias([ // # alias untuk middleware
+            'peran' => CekPeran::class, // ## alias untuk middleware cek peran, digunakan untuk membatasi akses halaman berdasarkan peran user
         ]);
 
-        $middleware->append(\App\Http\Middleware\HeaderKeamanan::class);
+        $middleware->append(HeaderKeamanan::class);
         $middleware->trustHosts(subdomains: false);
-        $middleware->web(append: [\App\Http\Middleware\WajibGantiSandi::class]);
+        $middleware->web(append: [WajibGantiSandi::class]);
 
-        $middleware->redirectGuestsTo(fn () => route('masuk'));
-        $middleware->redirectUsersTo(fn ($request) => $request->user()->halamanAwal());
+        $middleware->redirectGuestsTo(fn () => route('masuk')); // ## redirect user yang belum login ke halaman login
+        $middleware->redirectUsersTo(fn ($request) => $request->user()->halamanAwal()); // ## redirect user yang sudah login ke halaman awal sesuai perannya
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

@@ -35,9 +35,9 @@ class User extends Authenticatable
         return $this->hasMany(Review::class, 'mentor_id');
     }
 
-    public function tantanganDibuat()
+    public function tantanganDibuat() // ## mengembalikan relasi tantangan yang dibuat oleh user, jika user adalah mentor
     {
-        return $this->hasMany(Tantangan::class, 'mentor_id');
+        return $this->hasMany(Tantangan::class, 'mentor_id'); // ## mengembalikan relasi tantangan yang dibuat oleh user, jika user adalah mentor
     }
 
     public function jawabanTantangan()
@@ -49,7 +49,6 @@ class User extends Authenticatable
     {
         return $this->hasMany(Pembayaran::class);
     }
-
 
     public function isMember(): bool
     {
@@ -103,8 +102,6 @@ class User extends Authenticatable
         return max(0, $this->batasKuota() - $terpakai);
     }
 
-
-
     public function labelPeran(): string
     {
         return match ($this->role) {
@@ -119,24 +116,23 @@ class User extends Authenticatable
         return mb_strtoupper(mb_substr($this->name, 0, 1));
     }
 
-    public function halamanAwal(): string
+    public function halamanAwal(): string // ## menentukan halaman awal yang akan dituju setelah user login, berdasarkan peran user
     {
         return match ($this->role) {
-            'mentor' => route('mentor.index'),
-            'admin' => route('admin.index'),
-            default => route('analisis.create'),
+            'mentor' => route('mentor.index'), // ## jika user adalah mentor, arahkan ke halaman mentor.index
+            'admin' => route('admin.index'), // ## jika user adalah admin, arahkan ke halaman admin.index
+            default => route('analisis.create'), // ## jika user adalah member, arahkan ke halaman analisis.create
         };
     }
 
-
-    public static function mentorPalingLuang(array $kecuali = []): ?self
+    public static function mentorPalingLuang(array $kecuali = []): ?self // #pilih mentor yang paling sedikit antrean reviewnya, kecuali yang ada di $kecuali, lalu review masuk ke mentor dan ditampilkan di mentor controller
     {
-        return self::where('role', 'mentor')
-            ->where('status', 'aktif')
-            ->whereNotIn('id', $kecuali)
-            ->withCount(['reviewDitugaskan as antrean' => fn ($q) => $q->where('status', 'menunggu')])
-            ->orderBy('antrean')
-            ->orderBy('id')
-            ->first();
+        return self::where('role', 'mentor') // # pilih mentor
+            ->where('status', 'aktif') // # hanya yang aktif
+            ->whereNotIn('id', $kecuali) // # kecuali mentor yang sudah dipilih
+            ->withCount(['reviewDitugaskan as antrean' => fn ($q) => $q->where('status', 'menunggu')]) // # hitung jumlah review yang menunggu
+            ->orderBy('antrean') // # urutkan dari yang paling sedikit antrean
+            ->orderBy('id') // # urutkan dari id terkecil jika jumlah antrean sama
+            ->first(); // # ambil mentor pertama
     }
 }

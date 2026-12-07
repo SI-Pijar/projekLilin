@@ -56,7 +56,7 @@ class TantanganController extends Controller
             return back()->withErrors(['jawaban' => 'Anda sudah menjawab tantangan ini.']);
         }
 
-        return back()->with('sukses', 'Tebakan tersimpan. Lanjutan chart dibuka ' . $tantangan->ditutup_pada->translatedFormat('l, j F \p\u\k\u\l H.i') . '.');
+        return back()->with('sukses', 'Tebakan tersimpan. Lanjutan chart dibuka '.$tantangan->ditutup_pada->translatedFormat('l, j F \p\u\k\u\l H.i').'.');
     }
 
     public function gambar(Request $request, Tantangan $tantangan, string $jenis)

@@ -22,9 +22,9 @@ class HeaderKeamanan
 
         if ($request->isSecure()) {
             $respons->headers->set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
-        }
 
-        header_remove('X-Powered-By');
+            header_remove('X-Powered-By');
+        }
 
         return $respons;
     }

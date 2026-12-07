@@ -479,3 +479,91 @@ details.lipat[open] summary { margin-bottom: 12px; }
     .akun-sisi-isi { padding: 36px 20px; }
     .ringkasan > * + * { border-left: 0; border-top: 1px solid var(--garis); }
 }
+
+/* Nomor antrean mentor */
+.tabel-nomor-antrean th,
+.tabel-nomor-antrean td { text-align: left; }
+.nomor-antrean-link { display: inline-flex; text-decoration: none; border-radius: 11px; }
+.nomor-antrean { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; height: 44px; padding: 0 10px; border-radius: 10px; background: var(--malam); color: #fff; font-weight: 700; font-size: 16px; transition: transform .15s ease, background .15s ease; }
+.nomor-antrean-link:hover .nomor-antrean { background: var(--malam-2); transform: translateY(-1px); }
+.nomor-antrean-link:focus-visible { outline: 3px solid var(--api); outline-offset: 3px; }
+
+/* Tabel antrean review mentor */
+.tabel-antrean {
+    width: 100%;
+    overflow-x: auto;
+    border: 1px solid var(--garis, #e8dfd1);
+    border-radius: 16px;
+}
+
+.tabel-antrean table {
+    width: 100%;
+    min-width: 900px;
+    border-collapse: collapse;
+}
+
+.tabel-antrean th {
+    padding: 16px;
+    background: var(--kertas-2, #faf7f1);
+    color: var(--redup, #607789);
+    text-align: left;
+    white-space: nowrap;
+}
+
+.tabel-antrean td {
+    padding: 16px;
+    border-top: 1px solid var(--garis, #e8dfd1);
+    vertical-align: middle;
+}
+
+.tabel-antrean tbody tr:hover {
+    background: rgba(13, 64, 55, .035);
+}
+
+.tabel-antrean .nomor-antrean {
+    display: inline-flex;
+    min-width: 44px;
+    height: 44px;
+    padding: 0 10px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    background: var(--malam, #0d4037);
+    color: #fff;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.tabel-antrean .nomor-antrean:hover {
+    background: var(--malam-2, #176354);
+}
+
+.status-antrean {
+    display: inline-block;
+    padding: 6px 12px;
+    border-radius: 8px;
+    background: #fff2d9;
+    color: #956000;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.tabel-antrean + .paginasi {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding-top: 16px;
+}
+
+.tabel-antrean + .paginasi a {
+    color: var(--malam, #0d4037);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+@media (max-width: 700px) {
+    .tabel-antrean table { min-width: 850px; }
+}
