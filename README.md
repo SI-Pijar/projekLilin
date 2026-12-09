@@ -296,8 +296,6 @@ Buka <http://127.0.0.1:8002>. Aplikasi tidak memerlukan `npm`, karena tampilan m
 | `LILIN_REKENING_BANK`, `_NOMOR`, `_NAMA` | *(kosong)* | Rekening tujuan transfer premium |
 | `LILIN_EMAIL_KONTAK` | *(kosong)* | Email kontak di halaman bantuan |
 
-> ⚠️ **Jangan pernah mengunggah `.env` ke Git atau membagikannya.** File ini berisi `APP_KEY` dan `GEMINI_API_KEY`. Di produksi, set `APP_ENV=production` dan `APP_DEBUG=false`.
-
 ## Akun Contoh
 
 Dibuat oleh seeder untuk pengembangan lokal. Semua memakai kata sandi **`rahasia123`**.
@@ -350,22 +348,6 @@ Pengujian **black box** pada 6 Desember 2026 menjalankan **120 pemeriksaan otoma
 - Layanan PostgreSQL **tidak dibuka ke internet**; hanya dapat dijangkau lewat jaringan privat Railway.
 - Berkas unggahan (chart, bukti transfer, gambar tantangan) disimpan di volume terpisah agar tidak hilang saat layanan dibangun ulang.
 - Rahasia (`APP_KEY`, `GEMINI_API_KEY`, kredensial basis data) diatur lewat variabel Railway.
-
-## Batasan dan Rencana Pengembangan
-
-**Batasan**
-
-- Bacaan AI dan review mentor adalah **bahan belajar**, bukan saran membeli atau menjual saham.
-- Chart berupa screenshot unggahan member; Lilin tidak mengambil data harga langsung dari bursa.
-- Pembayaran premium memakai transfer manual yang diperiksa admin.
-- Pemanggilan Gemini berjalan di dalam permintaan HTTP, sehingga member menunggu beberapa detik sampai analisis selesai.
-
-**Rencana pengembangan**
-
-- [ ] Mengembalikan pengujian otomatis PHPUnit dan menjalankannya lewat GitHub Actions pada setiap pull request.
-- [ ] Memindahkan pemanggilan Gemini ke antrean tugas (queue) Laravel.
-- [ ] Menghubungkan pembayaran ke gerbang pembayaran resmi (virtual account atau QRIS).
-- [ ] Ringkasan ketepatan bacaan AI per pola chart untuk mentor, guna memperbaiki `baca-chart.txt`.
 
 ## Tim Pengembang
 
